@@ -2,61 +2,80 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Vocara AI</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background-color: #000000; color: #ececf1; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: #0d0d0d; color: #ececf1; display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
         
-        .navbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: #000; z-index: 10; }
-        .menu-icon { background: #212121; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #fff; }
+        /* Top Navigation Bar */
+        .navbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: #0d0d0d; border-bottom: 1px solid #1a1a1a; z-index: 10; }
+        .menu-icon { background: #1e1e1e; border-radius: 50%; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #fff; transition: transform 0.2s, background 0.2s; }
+        .menu-icon:active { transform: scale(0.92); background: #2a2a2a; }
         .brand-container { text-align: right; }
-        .brand-title { font-size: 18px; font-weight: 700; color: #10a37f; letter-spacing: 0.5px; }
-        .brand-sub { font-size: 11px; color: #8e8ea0; font-weight: 400; text-transform: lowercase; }
+        .brand-title { font-size: 19px; font-weight: 800; color: #10a37f; letter-spacing: 0.5px; }
+        .brand-sub { font-size: 11px; color: #8e8ea0; font-weight: 500; text-transform: lowercase; margin-top: -2px; }
 
-        .chat-body { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 15px; }
-        .welcome-screen { margin: auto; text-align: center; color: #8e8ea0; }
-        .welcome-screen i { font-size: 40px; margin-bottom: 10px; color: #10a37f; }
+        /* Target Language Selector */
+        .lang-bar { display: flex; align-items: center; gap: 8px; background: #1a1a1e; padding: 8px 16px; border-radius: 20px; border: 1px solid #2a2a30; width: max-content; margin: 12px auto 0; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+        .lang-bar select { background: transparent; color: #10a37f; border: none; font-size: 13.5px; font-weight: 700; outline: none; cursor: pointer; max-width: 220px; }
+        .lang-bar select option { background: #1a1a1e; color: #fff; }
 
-        .card { background: #171717; border: 1px solid #2f2f2f; border-radius: 12px; padding: 14px; margin-top: 5px; }
-        .card-header { font-size: 12px; font-weight: bold; color: #10a37f; text-transform: uppercase; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
-        .card-body { font-size: 15px; color: #ececf1; line-height: 1.4; }
-        .phonetic { font-style: italic; color: #e1b12c; font-size: 14px; }
+        /* Main Chat & Output Area */
+        .chat-body { flex: 1; overflow-y: auto; padding: 16px 16px 120px; display: flex; flex-direction: column; gap: 16px; scroll-behavior: smooth; }
+        .welcome-screen { margin: auto; text-align: center; color: #8e8ea0; animation: fadeIn 0.5s ease-in-out; }
+        .welcome-screen i { font-size: 46px; margin-bottom: 12px; color: #10a37f; filter: drop-shadow(0 0 10px rgba(16,163,127,0.3)); }
 
-        .lang-bar { display: flex; align-items: center; gap: 8px; background: #171717; padding: 8px 12px; border-radius: 20px; border: 1px solid #2f2f2f; width: max-content; margin: 0 auto; }
-        .lang-bar select { background: transparent; color: #10a37f; border: none; font-size: 13px; font-weight: 600; outline: none; cursor: pointer; }
+        /* Card Visuals with Animations */
+        .result-block { animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1); margin-top: 5px; }
+        .card { background: #18181b; border: 1px solid #27272a; border-radius: 14px; padding: 14px 16px; margin-top: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: border-color 0.2s; }
+        .card:hover { border-color: #3f3f46; }
+        .card-header { font-size: 12px; font-weight: 700; color: #10a37f; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+        .card-body { font-size: 16px; color: #f4f4f5; line-height: 1.5; font-weight: 500; }
+        .phonetic-text { color: #f59e0b; font-size: 17px; font-weight: 600; letter-spacing: 0.3px; }
 
-        .input-container { padding: 10px 16px 20px; background: #000; }
-        .chat-input-wrapper { background: #212121; border-radius: 28px; display: flex; align-items: center; padding: 6px 12px; gap: 8px; border: 1px solid #2f2f2f; }
-        .attach-btn { background: #2f2f2f; color: #fff; border: none; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-        textarea { flex: 1; background: transparent; border: none; color: #fff; font-size: 15px; resize: none; height: 24px; outline: none; padding-top: 2px; }
-        .action-btn { background: transparent; color: #8e8ea0; border: none; font-size: 18px; cursor: pointer; padding: 6px; }
-        .send-btn { background: #10a37f; color: #fff; border: none; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        /* Bottom Floating Input Bar */
+        .input-container { position: fixed; bottom: 18px; left: 0; right: 0; padding: 0 16px; z-index: 20; background: linear-gradient(to top, #0d0d0d 80%, transparent); }
+        .chat-input-wrapper { background: #212124; border-radius: 30px; display: flex; align-items: center; padding: 8px 14px; gap: 8px; border: 1px solid #333338; box-shadow: 0 8px 24px rgba(0,0,0,0.5); backdrop-filter: blur(8px); }
+        .attach-btn { background: #2e2e33; color: #fff; border: none; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s, background 0.2s; flex-shrink: 0; }
+        .attach-btn:active { transform: scale(0.9); background: #3f3f46; }
+        textarea { flex: 1; background: transparent; border: none; color: #fff; font-size: 15px; resize: none; height: 26px; max-height: 80px; outline: none; padding-top: 3px; }
+        .action-btn { background: transparent; color: #a1a1aa; border: none; font-size: 19px; cursor: pointer; padding: 6px; transition: color 0.2s; flex-shrink: 0; }
+        .action-btn:hover { color: #10a37f; }
+        .send-btn { background: #10a37f; color: #fff; border: none; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: transform 0.2s, background 0.2s; }
+        .send-btn:active { transform: scale(0.9); background: #0d8a6a; }
 
-        .sidebar { position: fixed; top: 0; left: -280px; width: 280px; height: 100%; background: #171717; border-right: 1px solid #2f2f2f; transition: 0.3s; z-index: 100; padding: 20px 15px; display: flex; flex-direction: column; gap: 15px; }
+        /* Sidebar History Drawer */
+        .sidebar { position: fixed; top: 0; left: -300px; width: 290px; height: 100%; background: #141416; border-right: 1px solid #27272a; transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1); z-index: 100; padding: 22px 16px; display: flex; flex-direction: column; gap: 16px; }
         .sidebar.active { left: 0; }
-        .sidebar-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2f2f2f; padding-bottom: 10px; }
-        .history-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-        .history-item { background: #212121; padding: 10px; border-radius: 8px; font-size: 13px; color: #ececf1; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 90; }
+        .sidebar-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #27272a; padding-bottom: 12px; }
+        .history-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .history-item { background: #1f1f23; padding: 12px; border-radius: 10px; font-size: 13.5px; color: #e4e4e7; cursor: pointer; border: 1px solid #27272a; transition: background 0.2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .history-item:hover { background: #27272a; }
+        .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.65); backdrop-filter: blur(3px); z-index: 90; }
         
-        #video { width: 100%; border-radius: 12px; display: none; margin-top: 10px; border: 2px solid #10a37f; }
-        #status { color: #8e8ea0; font-size: 12px; text-align: center; }
+        #video { width: 100%; border-radius: 14px; display: none; margin-top: 10px; border: 2px solid #10a37f; }
+        #status { color: #a1a1aa; font-size: 12px; text-align: center; margin-top: 4px; }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     </style>
     <script src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'></script>
 </head>
 <body>
 
+    <!-- Sidebar Search History -->
     <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
     <div class="sidebar" id="sidebar">
         <div class="sidebar-header">
-            <h3><i class="fa-solid fa-clock-rotate-left"></i> Search History</h3>
-            <i class="fa-solid fa-xmark" style="cursor:pointer;" onclick="toggleSidebar()"></i>
+            <h3><i class="fa-solid fa-clock-rotate-left" style="color:#10a37f;"></i> Search History</h3>
+            <i class="fa-solid fa-xmark" style="cursor:pointer; font-size:18px;" onclick="toggleSidebar()"></i>
         </div>
         <div class="history-list" id="historyList"></div>
     </div>
 
+    <!-- Top Navbar -->
     <div class="navbar">
         <div class="menu-icon" onclick="toggleSidebar()">
             <i class="fa-solid fa-bars"></i>
@@ -67,35 +86,56 @@
         </div>
     </div>
 
+    <!-- Multi-Language Selector Dropdown (30+ World Languages) -->
     <div class="lang-bar">
         <i class="fa-solid fa-globe" style="color:#10a37f;"></i>
         <span>Translate to:</span>
         <select id="targetLang">
             <option value="hi|hi-IN">Hindi (हिंदी)</option>
-            <option value="en|en-US">English</option>
-            <option value="es|es-ES">Spanish</option>
-            <option value="fr|fr-FR">French</option>
-            <option value="mr|mr-IN">Marathi</option>
-            <option value="bn|bn-IN">Bengali</option>
+            <option value="pa|pa-IN">Punjabi (ਪੰਜਾਬੀ)</option>
+            <option value="ur|ur-PK">Urdu (اردو)</option>
+            <option value="en|en-US">English (American)</option>
+            <option value="en|en-GB">English (British)</option>
+            <option value="zh-CN|zh-CN">Chinese (Mandarin)</option>
+            <option value="ja|ja-JP">Japanese (日本語)</option>
+            <option value="ko|ko-KR">Korean (한국어)</option>
+            <option value="ar|ar-SA">Arabic (العربية)</option>
+            <option value="ru|ru-RU">Russian (Русский)</option>
+            <option value="fr|fr-FR">French (Français)</option>
+            <option value="de|de-DE">German (Deutsch)</option>
+            <option value="es|es-ES">Spanish (Español)</option>
+            <option value="pt|pt-BR">Portuguese (Português)</option>
+            <option value="it|it-IT">Italian (Italiano)</option>
+            <option value="tr|tr-TR">Turkish (Türkçe)</option>
+            <option value="ne|ne-NP">Nepali (नेपाली)</option>
+            <option value="bn|bn-IN">Bengali (বাংলা)</option>
+            <option value="gu|gu-IN">Gujarati (ગુજરાતી)</option>
+            <option value="mr|mr-IN">Marathi (मराठी)</option>
+            <option value="ta|ta-IN">Tamil (தமிழ்)</option>
+            <option value="te|te-IN">Telugu (తెలుగు)</option>
+            <option value="kn|kn-IN">Kannada (ಕನ್ನಡ)</option>
+            <option value="ml|ml-IN">Malayalam (മലയാളം)</option>
+            <option value="th|th-TH">Thai (ไทย)</option>
+            <option value="vi|vi-VN">Vietnamese (Tiếng Việt)</option>
         </select>
     </div>
 
+    <!-- Main Chat Body Output Area -->
     <div class="chat-body" id="chatBody">
         <div class="welcome-screen" id="welcomeScreen">
             <i class="fa-solid fa-language"></i>
             <h3>Ask, speak, or upload to translate</h3>
-            <p style="font-size: 12px; margin-top:5px;">Vocara AI gives separate Pronunciation & Meaning</p>
+            <p style="font-size: 12.5px; margin-top:6px;">Vocara AI gives separate Pronunciation & Meaning</p>
         </div>
         
         <video id="video" autoplay></video>
-        <button id="snapBtn" class="send-btn" onclick="captureText()" style="display:none; width:100%; border-radius:8px; margin-top:5px;">Capture Image</button>
+        <button id="snapBtn" class="send-btn" onclick="captureText()" style="display:none; width:100%; border-radius:10px; margin-top:6px; height:40px; font-weight:600;">Capture Image</button>
     </div>
 
-    <p id="status"></p>
-
+    <!-- Bottom Search Bar (Shifted Upper) -->
     <div class="input-container">
         <div class="chat-input-wrapper">
-            <button class="attach-btn" onclick="triggerFileUpload()" title="Upload Image / Scan">
+            <button class="attach-btn" onclick="triggerFileUpload()" title="Upload Image / File">
                 <i class="fa-solid fa-plus"></i>
             </button>
             <input type="file" id="fileInput" accept="image/*" style="display:none;" onchange="handleImageUpload(event)">
@@ -108,10 +148,11 @@
             <button class="action-btn" onclick="startMic()" title="Voice Input">
                 <i class="fa-solid fa-microphone"></i>
             </button>
-            <button class="send-btn" onclick="processTranslation()">
+            <button class="send-btn" onclick="processTranslation()" title="Translate">
                 <i class="fa-solid fa-arrow-up"></i>
             </button>
         </div>
+        <p id="status"></p>
     </div>
 
     <script>
@@ -126,23 +167,40 @@
             document.getElementById('fileInput').click();
         }
 
+        // Translation & Transliteration Pronunciation Logic
         async function processTranslation() {
             const text = document.getElementById('inputText').value.trim();
             if(!text) return;
 
             document.getElementById('welcomeScreen').style.display = 'none';
-            const langPair = document.getElementById('targetLang').value.split('|')[0];
-            const langVoice = document.getElementById('targetLang').value.split('|')[1];
+            const langVal = document.getElementById('targetLang').value;
+            const langCode = langVal.split('|')[0];
+            const voiceCode = langVal.split('|')[1];
 
-            document.getElementById('status').innerText = "⏳ Processing Vocara AI...";
+            document.getElementById('status').innerText = "⏳ Vocara AI is processing...";
 
             try {
-                const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=autodetect|${langPair}`);
+                // 1. Fetch Meaning
+                const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=autodetect|${langCode}`);
                 const data = await res.json();
-                const resultText = data.responseData ? data.responseData.translatedText : text;
+                const meaningText = data.responseData ? data.responseData.translatedText : text;
 
-                renderResults(text, resultText, langVoice);
-                saveToHistory(text, resultText);
+                // 2. Fetch Phonetic Pronunciation
+                let pronunciationText = text;
+                try {
+                    const transRes = await fetch(`https://inputtools.google.com/request?text=${encodeURIComponent(text)}&itc=${langCode}-t-i0-und&num=1`);
+                    const transData = await transRes.json();
+                    if (transData[0] === "SUCCESS" && transData[1][0][1][0]) {
+                        pronunciationText = transData[1][0][1][0];
+                    } else {
+                        pronunciationText = text; 
+                    }
+                } catch(err) {
+                    pronunciationText = text;
+                }
+
+                renderResults(text, meaningText, pronunciationText, voiceCode);
+                saveToHistory(text, meaningText);
                 document.getElementById('inputText').value = '';
                 document.getElementById('status').innerText = "";
             } catch(e) {
@@ -150,33 +208,36 @@
             }
         }
 
-        function renderResults(original, translated, voiceCode) {
+        function renderResults(original, meaning, pronunciation, voiceCode) {
             const chatBody = document.getElementById('chatBody');
             
             const html = `
-                <div style="margin-top:10px;">
-                    <div style="font-size:13px; color:#8e8ea0; margin-bottom:4px;">You: ${original}</div>
+                <div class="result-block">
+                    <div style="font-size:13px; color:#a1a1aa; margin-bottom:6px; font-weight:500;">You: <span style="color:#fff;">${original}</span></div>
                     
+                    <!-- Separate Card: Pronunciation -->
                     <div class="card">
                         <div class="card-header">
-                            <span><i class="fa-solid fa-book"></i> Meaning / Meaning</span>
+                            <span><i class="fa-solid fa-volume-high"></i> Pronunciation / उच्चारण</span>
+                            <i class="fa-solid fa-play" style="cursor:pointer; color:#10a37f;" onclick="speakText('${meaning.replace(/'/g, "\\'")}', '${voiceCode}')"></i>
                         </div>
-                        <div class="card-body">${translated}</div>
+                        <div class="card-body phonetic-text">${pronunciation}</div>
                     </div>
 
+                    <!-- Separate Card: Meaning -->
                     <div class="card">
                         <div class="card-header">
-                            <span><i class="fa-solid fa-volume-high"></i> Pronunciation / Uchcharan</span>
-                            <i class="fa-solid fa-play" style="cursor:pointer;" onclick="speakText('${translated.replace(/'/g, "\\'")}', '${voiceCode}')"></i>
+                            <span><i class="fa-solid fa-book"></i> Meaning / अर्थ</span>
                         </div>
-                        <div class="card-body phonetic">🔊 Listening pronunciation for: "${translated}"</div>
+                        <div class="card-body">${meaning}</div>
                     </div>
                 </div>
             `;
             chatBody.innerHTML += html;
             chatBody.scrollTop = chatBody.scrollHeight;
 
-            speakText(translated, voiceCode);
+            // Auto-pronounce translated audio
+            speakText(meaning, voiceCode);
         }
 
         function speakText(text, langCode) {
@@ -190,14 +251,14 @@
         function saveToHistory(input, output) {
             let history = JSON.parse(localStorage.getItem("vocara_history") || "[]");
             history.unshift({ input, output });
-            if(history.length > 20) history.pop();
+            if(history.length > 25) history.pop();
             localStorage.setItem("vocara_history", JSON.stringify(history));
         }
 
         function loadHistory() {
             let history = JSON.parse(localStorage.getItem("vocara_history") || "[]");
             const list = document.getElementById('historyList');
-            list.innerHTML = history.length ? '' : '<div style="color:#8e8ea0; font-size:12px;">No history yet.</div>';
+            list.innerHTML = history.length ? '' : '<div style="color:#8e8ea0; font-size:12px;">No history available.</div>';
             history.forEach(item => {
                 list.innerHTML += `<div class="history-item" onclick="useHistory('${item.input.replace(/'/g, "\\'")}')"><b>${item.input}</b> ➔ ${item.output}</div>`;
             });
@@ -211,7 +272,7 @@
 
         function startMic() {
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (!SpeechRecognition) { alert("Mic not supported!"); return; }
+            if (!SpeechRecognition) { alert("Mic not supported in browser!"); return; }
             const recognition = new SpeechRecognition();
             recognition.onstart = () => document.getElementById('status').innerText = "🎙️ Listening...";
             recognition.onspeechend = () => { recognition.stop(); document.getElementById('status').innerText = ""; };
