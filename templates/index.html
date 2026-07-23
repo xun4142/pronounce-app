@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vocara AI</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #343541; color: #ececf1; display: flex; flex-direction: column; height: 100vh; align-items: center; justify-content: center; padding: 15px; }
+        .chat-container { background: #444654; width: 100%; max-width: 600px; border-radius: 12px; padding: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.3); display: flex; flex-direction: column; gap: 15px; }
+        .header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #565869; padding-bottom: 10px; }
+        .header h1 { font-size: 20px; color: #10a37f; display: flex; align-items: center; gap: 8px; }
+        .input-box { position: relative; width: 100%; }
+        textarea { width: 100%; height: 120px; background: #40414f; border: 1px solid #565869; color: #fff; border-radius: 8px; padding: 12px; font-size: 15px; resize: none; outline: none; }
+        textarea:focus { border-color: #10a37f; }
+        .controls { display: flex; gap: 10px; justify-content: space-between; flex-wrap: wrap; }
+        button { background: #10a37f; color: white; border: none; padding: 10px 16px; border-radius: 6px; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: 0.2s; }
+        button:hover { background: #1a7f64; }
+        button.secondary { background: #565869; }
+        button.secondary:hover { background: #606274; }
+        #video { width: 100%; border-radius: 8px; display: none; margin-top: 10px; border: 2px solid #10a37f; }
+        #status { color: #8e8ea0; font-size: 13px; text-align: center; }
+    </style>
+    <script src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'></script>
+</head>
+<body>
+
+    <div class="chat-container">
+        <div class="header">
+            <h1><i class="fa-solid fa-robot"></i> Vocara AI</h1>
+            <span style="font-size: 12px; color: #10a37f; background: rgba(16,163,127,0.1); padding: 4px 8px; border-radius: 12px;">ChatGPT Style UI</span>
+        </div>
+
+        <div class="input-box">
+            <textarea id="inputText" placeholder="Ask, speak, or scan text..."></textarea>
+        </div>
+
+        <div class="controls">
+            <div style="display: flex; gap: 8px;">
+                <button onclick="startMic()"><i class="fa-solid fa-microphone"></i> Speak</button>
+                <button onclick="startCamera()"><i class="fa-solid fa-camera"></i> Scan</button>
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <button class="secondary" onclick="speakText()"><i class="fa-solid fa-volume-high"></i> Read</button>
+                <button class="secondary" onclick="stopSpeech()"><i class="fa-solid fa-stop"></i> Stop</button>
+            </div>
+        </div>
+
+        <video id="video" autoplay></video>
+        <button id="snapBtn" onclick="captureText()" style="display:none; width:100%; justify-content:center;"><i class="fa-solid fa-crop-simple"></i> Extract Text</button>
+        <p id="status"></p>
+    </div>
+
+    <script>
+        function speakText() {
+            const text = document.getElementById('inputText').value;
+            if (!text) { alert("Pehle kuch text likho ya scan karo!"); return; }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 0.95;
+            utterance.pitch = 1;
+            document.getElementById('status').innerText = "🔊 Reading text aloud...";
+            utterance.onend = () => document.getElementById('status').innerText = "";
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function stopSpeech() {
+            window.speechSynthesis.cancel();
+            document.getElementById('status').innerText = "Stopped reading.";
+        }
+
+        function startMic() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) { alert("Mic is not supported in this browser!"); return; }
+            const recognition = new SpeechRecognition();
+            recognition.onstart = () => document.getElementById('status').innerText = "🎙️ Listening...";
+            recognition.onspeechend = () => { recognition.stop(); document.getElementById('status').innerText = ""; };
+            recognition.onresult = (e) => {
+                document.getElementById('inputText').value = e.results[0][0].transcript;
+            };
+            recognition.start();
+        }
+
+        async function startCamera() {
+            const video = document.getElementById('video');
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+                video.srcObject = stream;
+                video.style.display = "block";
+                document.getElementById('snapBtn').style.display = "flex";
+                document.getElementById('status').innerText = "📷 Camera ready for scanning";
+            } catch(e) {
+                alert("Camera access permission denied!");
+            }
+        }
+
+        async function captureText() {
+            const video = document.getElementById('video');
+            const canvas = document.createElement('canvas');
+            const status = document.getElementById('status');
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+
+            status.innerText = "⏳ Extracting text with AI...";
+            
+            Tesseract.recognize(canvas.toDataURL('image/png'), 'eng+hin')
+                .then(({ data: { text } }) => {
+                    document.getElementById('inputText').value = text;
+                    status.innerText = "✅ Text extracted successfully!";
+                    video.srcObject.getTracks().forEach(track => track.stop());
+                    video.style.display = "none";
+                    document.getElementById('snapBtn').style.display = "none";
+                }).catch(() => {
+                    status.innerText = "❌ Failed to read image text.";
+                });
+        }
+    </script>
+</body>
+</html>
